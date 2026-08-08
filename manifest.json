@@ -1,6 +1,6 @@
 {
-  "name": "Livro de Horas — Inglês",
-  "short_name": "Horas Inglês",
+  "name": "Timeline English",
+  "short_name": "Timeline Eng",
   "description": "Controle de horas de contato com o inglês por tipo de atividade",
   "start_url": "./index.html",
   "scope": "./",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Livro de Horas — Inglês</title>
+<title>Timeline English</title>
 <meta name="description" content="Controle de horas de contato com o inglês por tipo de atividade" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon-192.png" />
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#1F2D50" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Horas Inglês" />
+<meta name="apple-mobile-web-app-title" content="Timeline Eng" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -209,6 +209,82 @@
   .lb-confirm button.cancel { border-color: #7A6E55; color: #7A6E55; }
 
   .lb-footer-note { text-align: center; font-size: 10.5px; color: #8A7E64; margin-top: 18px; font-style: italic; }
+
+  .lb-mode-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 14px;
+    border: 1px solid #C9B98F;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .lb-mode-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 9px 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #7A6E55;
+    cursor: pointer;
+    border-right: 1px solid #C9B98F;
+  }
+  .lb-mode-tab:last-child { border-right: none; }
+  .lb-mode-tab.active { background: #1F2D50; color: #EFE6D8; font-weight: 600; }
+
+  .lb-today-badge {
+    font-size: 11px;
+    color: #5C5240;
+    background: rgba(169,117,47,0.12);
+    border: 1px dashed #C9B98F;
+    border-radius: 2px;
+    padding: 6px 8px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lb-today-badge strong { color: #1F2D50; }
+
+  .lb-timer-display {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 40px;
+    text-align: center;
+    letter-spacing: 0.02em;
+    margin: 6px 0 14px;
+    color: #1F2D50;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lb-timer-btns {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .lb-timer-btn {
+    flex: 1;
+    border: 1px solid #1F2D50;
+    background: transparent;
+    color: #1F2D50;
+    border-radius: 2px;
+    padding: 10px 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .lb-timer-btn.primary { background: #1F2D50; color: #EFE6D8; }
+  .lb-timer-btn.stop { border-color: #B25443; color: #B25443; }
+  .lb-timer-btn.commit { border-color: #3E6B67; color: #3E6B67; }
+  .lb-timer-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .lb-hidden { display: none !important; }
 </style>
 </head>
 <body>
@@ -217,32 +293,60 @@
 
   <div class="lb-header">
     <div class="lb-eyebrow">Livro de Horas</div>
-    <h1 class="lb-title">Contato com o Inglês</h1>
+    <h1 class="lb-title">Timeline English</h1>
     <div class="lb-subtitle">registro diário por tipo de atividade</div>
   </div>
 
-  <form class="lb-card" id="entryForm">
+  <div class="lb-card">
     <div class="lb-stamp" id="stamp">Registrado</div>
     <div class="lb-card-title">Novo lançamento</div>
+
     <div class="lb-activity-grid" id="activityGrid"></div>
-    <div class="lb-row">
-      <div class="lb-field" style="flex:0.9">
-        <label class="lb-label">Data</label>
-        <input type="date" class="lb-input" id="dateInput" />
-      </div>
-      <div class="lb-field" style="flex:0.6">
-        <label class="lb-label">Minutos</label>
-        <input type="number" inputmode="numeric" min="1" class="lb-input" id="minutesInput" placeholder="0" />
-      </div>
+
+    <div class="lb-today-badge" id="todayBadge"></div>
+
+    <div class="lb-mode-tabs">
+      <button type="button" class="lb-mode-tab active" id="tabTimer">Cronômetro</button>
+      <button type="button" class="lb-mode-tab" id="tabManual">Manual</button>
     </div>
-    <div class="lb-row">
-      <div class="lb-field">
-        <label class="lb-label">Nota (opcional)</label>
-        <input type="text" class="lb-input" id="noteInput" maxlength="80" placeholder="ex: podcast, conversa, leitura..." />
+
+    <!-- Timer mode -->
+    <div id="timerSection">
+      <div class="lb-timer-display" id="timerDisplay">00:00:00</div>
+      <div class="lb-timer-btns">
+        <button type="button" class="lb-timer-btn primary" id="btnStart">Iniciar</button>
+        <button type="button" class="lb-timer-btn stop" id="btnPause" disabled>Pausar</button>
       </div>
+      <div class="lb-row">
+        <div class="lb-field">
+          <label class="lb-label">Nota (opcional)</label>
+          <input type="text" class="lb-input" id="timerNote" maxlength="80" placeholder="ex: podcast, conversa..." />
+        </div>
+      </div>
+      <button type="button" class="lb-timer-btn commit" id="btnCommit" style="width:100%" disabled>Lançar tempo no livro</button>
     </div>
-    <button type="submit" class="lb-submit">Lançar no livro</button>
-  </form>
+
+    <!-- Manual mode -->
+    <form id="entryForm" class="lb-hidden">
+      <div class="lb-row">
+        <div class="lb-field" style="flex:0.9">
+          <label class="lb-label">Data</label>
+          <input type="date" class="lb-input" id="dateInput" />
+        </div>
+        <div class="lb-field" style="flex:0.6">
+          <label class="lb-label">Minutos</label>
+          <input type="number" inputmode="numeric" min="1" class="lb-input" id="minutesInput" placeholder="0" />
+        </div>
+      </div>
+      <div class="lb-row">
+        <div class="lb-field">
+          <label class="lb-label">Nota (opcional)</label>
+          <input type="text" class="lb-input" id="noteInput" maxlength="80" placeholder="ex: podcast, conversa, leitura..." />
+        </div>
+      </div>
+      <button type="submit" class="lb-submit">Lançar no livro</button>
+    </form>
+  </div>
 
   <div class="lb-card">
     <div class="lb-card-title">Resumo</div>
@@ -269,15 +373,20 @@
 
 <script>
   const ACTIVITIES = [
-    { id: "ouvir", label: "Ouvir", color: "#3E6B67" },
-    { id: "falar", label: "Falar", color: "#A9752F" },
-    { id: "ler", label: "Ler", color: "#1F2D50" },
-    { id: "escrever", label: "Escrever", color: "#B25443" },
-    { id: "vocab", label: "Vocabulário", color: "#8A7B3F" },
+    { id: "estudo", label: "Estudo Ativo", color: "#1F2D50" },
+    { id: "leitura", label: "Leitura", color: "#A9752F" },
+    { id: "escrita", label: "Escrita", color: "#B25443" },
+    { id: "escuta", label: "Escuta Passiva", color: "#3E6B67" },
+    { id: "anki", label: "Anki", color: "#8A7B3F" },
+    { id: "fala", label: "Fala", color: "#7A4A54" },
   ];
   const STORAGE_KEY = "english-hours-entries";
-  let selectedActivity = "ouvir";
+  let selectedActivity = "estudo";
   let confirmDeleteId = null;
+
+  // --- Timer state ---
+  let timerState = { running: false, startedAt: null, accumulatedMs: 0 };
+  let timerInterval = null;
 
   function todayISO() {
     const d = new Date();
@@ -318,9 +427,99 @@
       btn.type = "button";
       btn.className = "lb-activity-btn" + (selectedActivity === a.id ? " active" : "");
       btn.innerHTML = `<span class="lb-activity-dot" style="background:${a.color}"></span>${a.label}`;
-      btn.onclick = () => { selectedActivity = a.id; renderActivityGrid(); };
+      btn.onclick = () => { selectedActivity = a.id; renderActivityGrid(); renderTodayBadge(); };
       grid.appendChild(btn);
     });
+  }
+
+  function todayAccumulatedForActivity(id) {
+    const entries = loadEntries();
+    const today = todayISO();
+    return entries.filter(en => en.date === today && en.activity === id).reduce((s, en) => s + en.minutes, 0);
+  }
+
+  function renderTodayBadge() {
+    const a = ACTIVITIES.find(x => x.id === selectedActivity);
+    const mins = todayAccumulatedForActivity(selectedActivity);
+    const badge = document.getElementById("todayBadge");
+    if (mins > 0) {
+      badge.innerHTML = `Hoje você já registrou <strong>${minutesToHM(mins)}</strong> em ${a.label}. O que lançar agora soma a esse total.`;
+      badge.classList.remove("lb-hidden");
+    } else {
+      badge.innerHTML = `Nenhum registro hoje em ${a.label} ainda.`;
+      badge.classList.remove("lb-hidden");
+    }
+  }
+
+  function addEntry(date, activity, minutes, note) {
+    const entry = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      date, activity, minutes, note, createdAt: Date.now()
+    };
+    const entries = loadEntries();
+    entries.unshift(entry);
+    saveEntries(entries);
+    triggerStamp();
+    renderTodayBadge();
+    render();
+  }
+
+  function triggerStamp() {
+    const stamp = document.getElementById("stamp");
+    stamp.classList.add("show");
+    setTimeout(() => stamp.classList.remove("show"), 950);
+  }
+
+  // --- Timer logic ---
+  function timerElapsedMs() {
+    if (timerState.running) return timerState.accumulatedMs + (Date.now() - timerState.startedAt);
+    return timerState.accumulatedMs;
+  }
+  function formatTimer(ms) {
+    const totalSec = Math.floor(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+  }
+  function updateTimerDisplay() {
+    document.getElementById("timerDisplay").textContent = formatTimer(timerElapsedMs());
+  }
+  function updateTimerButtons() {
+    document.getElementById("btnStart").disabled = timerState.running;
+    document.getElementById("btnStart").textContent = timerState.accumulatedMs > 0 && !timerState.running ? "Continuar" : "Iniciar";
+    document.getElementById("btnPause").disabled = !timerState.running;
+    document.getElementById("btnCommit").disabled = timerElapsedMs() < 30000; // require at least ~30s
+  }
+  function startTimer() {
+    if (timerState.running) return;
+    timerState.running = true;
+    timerState.startedAt = Date.now();
+    timerInterval = setInterval(() => { updateTimerDisplay(); updateTimerButtons(); }, 250);
+    updateTimerButtons();
+  }
+  function pauseTimer() {
+    if (!timerState.running) return;
+    timerState.accumulatedMs += Date.now() - timerState.startedAt;
+    timerState.running = false;
+    clearInterval(timerInterval);
+    updateTimerDisplay();
+    updateTimerButtons();
+  }
+  function resetTimer() {
+    timerState = { running: false, startedAt: null, accumulatedMs: 0 };
+    clearInterval(timerInterval);
+    updateTimerDisplay();
+    updateTimerButtons();
+  }
+  function commitTimer() {
+    const ms = timerElapsedMs();
+    const mins = Math.round(ms / 60000);
+    if (mins <= 0) return;
+    const note = document.getElementById("timerNote").value.trim();
+    addEntry(todayISO(), selectedActivity, mins, note);
+    document.getElementById("timerNote").value = "";
+    resetTimer();
   }
 
   function render() {
@@ -394,6 +593,7 @@
             const next = loadEntries().filter(x => x.id !== en.id);
             saveEntries(next);
             confirmDeleteId = null;
+            renderTodayBadge();
             render();
           };
           delArea.querySelector(".cancel").onclick = () => { confirmDeleteId = null; render(); };
@@ -416,6 +616,9 @@
   document.getElementById("dateInput").value = todayISO();
   document.getElementById("dateInput").max = todayISO();
   renderActivityGrid();
+  renderTodayBadge();
+  updateTimerDisplay();
+  updateTimerButtons();
   render();
 
   document.getElementById("entryForm").addEventListener("submit", (e) => {
@@ -424,22 +627,31 @@
     if (!minutes || minutes <= 0) return;
     const date = document.getElementById("dateInput").value || todayISO();
     const note = document.getElementById("noteInput").value.trim();
-    const entry = {
-      id: Date.now() + "-" + Math.random().toString(36).slice(2,7),
-      date, activity: selectedActivity, minutes, note, createdAt: Date.now()
-    };
-    const entries = loadEntries();
-    entries.unshift(entry);
-    saveEntries(entries);
-
+    addEntry(date, selectedActivity, minutes, note);
     document.getElementById("minutesInput").value = "";
     document.getElementById("noteInput").value = "";
+  });
 
-    const stamp = document.getElementById("stamp");
-    stamp.classList.add("show");
-    setTimeout(() => stamp.classList.remove("show"), 950);
+  document.getElementById("btnStart").addEventListener("click", startTimer);
+  document.getElementById("btnPause").addEventListener("click", pauseTimer);
+  document.getElementById("btnCommit").addEventListener("click", commitTimer);
 
-    render();
+  const tabTimer = document.getElementById("tabTimer");
+  const tabManual = document.getElementById("tabManual");
+  const timerSection = document.getElementById("timerSection");
+  const entryForm = document.getElementById("entryForm");
+
+  tabTimer.addEventListener("click", () => {
+    tabTimer.classList.add("active");
+    tabManual.classList.remove("active");
+    timerSection.classList.remove("lb-hidden");
+    entryForm.classList.add("lb-hidden");
+  });
+  tabManual.addEventListener("click", () => {
+    tabManual.classList.add("active");
+    tabTimer.classList.remove("active");
+    entryForm.classList.remove("lb-hidden");
+    timerSection.classList.add("lb-hidden");
   });
 
   if ("serviceWorker" in navigator) {
