@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Livro de Horas — Inglês</title>
+<meta name="description" content="Controle de horas de contato com o inglês por tipo de atividade" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="theme-color" content="#1F2D50" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Horas Inglês" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #EFE6D8;
+    background-image: repeating-linear-gradient(#EFE6D8 0px, #EFE6D8 27px, #DCCFAF 28px);
+    color: #1F2D50;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    display: flex;
+    justify-content: center;
+  }
+
+  .lb-page {
+    width: 100%;
+    max-width: 480px;
+    padding: max(28px, env(safe-area-inset-top)) 18px 60px;
+    position: relative;
+  }
+
+  .lb-margin {
+    position: absolute;
+    left: 44px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #C0553F;
+    opacity: 0.35;
+  }
+
+  .lb-header { margin-bottom: 22px; padding-left: 8px; }
+
+  .lb-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #A9752F;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .lb-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.05;
+    margin: 0 0 4px;
+  }
+
+  .lb-subtitle { font-size: 12.5px; color: #5C5240; font-style: italic; }
+
+  .lb-card {
+    background: rgba(255,252,245,0.55);
+    border: 1px solid #C9B98F;
+    border-radius: 2px;
+    padding: 16px 16px 18px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .lb-card-title {
+    font-family: 'Fraunces', Georgia, serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #1F2D50;
+    margin: 0 0 12px;
+    border-bottom: 1px dashed #C0AE82;
+    padding-bottom: 8px;
+  }
+
+  .lb-activity-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .lb-activity-btn {
+    border: 1px solid #C9B98F;
+    background: transparent;
+    border-radius: 2px;
+    padding: 8px 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    cursor: pointer;
+    color: #1F2D50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+
+  .lb-activity-btn:active { transform: scale(0.97); }
+
+  .lb-activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .lb-activity-btn.active { background: #1F2D50; color: #EFE6D8; border-color: #1F2D50; }
+
+  .lb-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .lb-field { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+  .lb-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #7A6E55; }
+
+  .lb-input {
+    border: none;
+    border-bottom: 1px solid #A9752F;
+    background: transparent;
+    padding: 6px 2px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    color: #1F2D50;
+    outline: none;
+    width: 100%;
+  }
+
+  .lb-input:focus { border-bottom: 2px solid #1F2D50; }
+
+  .lb-submit {
+    width: 100%;
+    background: #1F2D50;
+    color: #EFE6D8;
+    border: none;
+    border-radius: 2px;
+    padding: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .lb-submit:active { background: #16213C; }
+
+  .lb-stamp {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    border: 2px solid #B25443;
+    color: #B25443;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 9px;
+    border-radius: 3px;
+    transform: rotate(-8deg) scale(0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(.2,1.4,.4,1), opacity 0.35s ease;
+  }
+
+  .lb-stamp.show { opacity: 0.9; transform: rotate(-8deg) scale(1); }
+
+  .lb-summary-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+
+  .lb-summary-value { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; line-height: 1; }
+
+  .lb-summary-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #7A6E55; margin-top: 3px; }
+
+  .lb-bar-row { display: grid; grid-template-columns: 78px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .lb-bar-name { font-size: 11px; display: flex; align-items: center; gap: 6px; }
+  .lb-bar-track { height: 9px; background: #DCCFAF; border-radius: 2px; overflow: hidden; }
+  .lb-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+  .lb-bar-value { font-size: 11px; text-align: right; color: #5C5240; }
+
+  .lb-empty { font-size: 12px; color: #8A7E64; font-style: italic; text-align: center; padding: 10px 0; }
+
+  .lb-day-group { margin-bottom: 14px; }
+
+  .lb-day-header {
+    display: flex; justify-content: space-between; font-size: 11px; font-weight: 600;
+    color: #1F2D50; border-bottom: 1px solid #C0AE82; padding-bottom: 4px; margin-bottom: 6px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+
+  .lb-entry { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; font-size: 12.5px; gap: 8px; }
+  .lb-entry-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .lb-entry-note { color: #7A6E55; font-size: 11px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lb-entry-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .lb-entry-mins { font-weight: 600; }
+
+  .lb-del-btn { background: none; border: none; color: #B25443; font-size: 11px; cursor: pointer; padding: 2px 4px; text-decoration: underline; }
+
+  .lb-confirm { display: flex; gap: 6px; align-items: center; font-size: 11px; }
+  .lb-confirm button { border: 1px solid #B25443; background: none; color: #B25443; border-radius: 2px; padding: 2px 6px; font-size: 10px; cursor: pointer; }
+  .lb-confirm button.cancel { border-color: #7A6E55; color: #7A6E55; }
+
+  .lb-footer-note { text-align: center; font-size: 10.5px; color: #8A7E64; margin-top: 18px; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="lb-page">
+  <div class="lb-margin"></div>
+
+  <div class="lb-header">
+    <div class="lb-eyebrow">Livro de Horas</div>
+    <h1 class="lb-title">Contato com o Inglês</h1>
+    <div class="lb-subtitle">registro diário por tipo de atividade</div>
+  </div>
+
+  <form class="lb-card" id="entryForm">
+    <div class="lb-stamp" id="stamp">Registrado</div>
+    <div class="lb-card-title">Novo lançamento</div>
+    <div class="lb-activity-grid" id="activityGrid"></div>
+    <div class="lb-row">
+      <div class="lb-field" style="flex:0.9">
+        <label class="lb-label">Data</label>
+        <input type="date" class="lb-input" id="dateInput" />
+      </div>
+      <div class="lb-field" style="flex:0.6">
+        <label class="lb-label">Minutos</label>
+        <input type="number" inputmode="numeric" min="1" class="lb-input" id="minutesInput" placeholder="0" />
+      </div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-field">
+        <label class="lb-label">Nota (opcional)</label>
+        <input type="text" class="lb-input" id="noteInput" maxlength="80" placeholder="ex: podcast, conversa, leitura..." />
+      </div>
+    </div>
+    <button type="submit" class="lb-submit">Lançar no livro</button>
+  </form>
+
+  <div class="lb-card">
+    <div class="lb-card-title">Resumo</div>
+    <div class="lb-summary-row">
+      <div>
+        <div class="lb-summary-value" id="todayTotal">0min</div>
+        <div class="lb-summary-label">hoje</div>
+      </div>
+      <div style="text-align:right">
+        <div class="lb-summary-value" id="weekTotal">0min</div>
+        <div class="lb-summary-label">esta semana</div>
+      </div>
+    </div>
+    <div id="barChart"></div>
+  </div>
+
+  <div class="lb-card">
+    <div class="lb-card-title">Histórico</div>
+    <div id="history"></div>
+  </div>
+
+  <div class="lb-footer-note">todo registro fica salvo neste dispositivo</div>
+</div>
+
+<script>
+  const ACTIVITIES = [
+    { id: "ouvir", label: "Ouvir", color: "#3E6B67" },
+    { id: "falar", label: "Falar", color: "#A9752F" },
+    { id: "ler", label: "Ler", color: "#1F2D50" },
+    { id: "escrever", label: "Escrever", color: "#B25443" },
+    { id: "vocab", label: "Vocabulário", color: "#8A7B3F" },
+  ];
+  const STORAGE_KEY = "english-hours-entries";
+  let selectedActivity = "ouvir";
+  let confirmDeleteId = null;
+
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function formatDatePt(iso) {
+    const [y,m,d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function startOfWeek(dateStr) {
+    const d = new Date(dateStr + "T00:00:00");
+    const day = d.getDay();
+    const diff = (day === 0 ? -6 : 1) - day;
+    d.setDate(d.getDate() + diff);
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function minutesToHM(mins) {
+    const h = Math.floor(mins/60), m = mins%60;
+    if (h === 0) return `${m}min`;
+    if (m === 0) return `${h}h`;
+    return `${h}h${String(m).padStart(2,"0")}`;
+  }
+  function loadEntries() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function saveEntries(entries) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (e) {}
+  }
+
+  function renderActivityGrid() {
+    const grid = document.getElementById("activityGrid");
+    grid.innerHTML = "";
+    ACTIVITIES.forEach(a => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lb-activity-btn" + (selectedActivity === a.id ? " active" : "");
+      btn.innerHTML = `<span class="lb-activity-dot" style="background:${a.color}"></span>${a.label}`;
+      btn.onclick = () => { selectedActivity = a.id; renderActivityGrid(); };
+      grid.appendChild(btn);
+    });
+  }
+
+  function render() {
+    const entries = loadEntries();
+    const today = todayISO();
+    const weekStart = startOfWeek(today);
+
+    const todayTotal = entries.filter(en => en.date === today).reduce((s,en)=>s+en.minutes,0);
+    document.getElementById("todayTotal").textContent = minutesToHM(todayTotal);
+
+    const weekEntries = entries.filter(en => en.date >= weekStart && en.date <= today);
+    const weekTotal = weekEntries.reduce((s,en)=>s+en.minutes,0);
+    document.getElementById("weekTotal").textContent = minutesToHM(weekTotal);
+
+    const byActivity = {};
+    ACTIVITIES.forEach(a => byActivity[a.id] = 0);
+    weekEntries.forEach(en => { byActivity[en.activity] = (byActivity[en.activity]||0) + en.minutes; });
+    const maxVal = Math.max(1, ...Object.values(byActivity));
+
+    const barChart = document.getElementById("barChart");
+    barChart.innerHTML = "";
+    ACTIVITIES.forEach(a => {
+      const val = byActivity[a.id] || 0;
+      const pct = val ? Math.max(Math.round((val/maxVal)*100), 6) : 0;
+      const row = document.createElement("div");
+      row.className = "lb-bar-row";
+      row.innerHTML = `
+        <div class="lb-bar-name"><span class="lb-activity-dot" style="background:${a.color}"></span>${a.label}</div>
+        <div class="lb-bar-track"><div class="lb-bar-fill" style="width:${pct}%;background:${a.color}"></div></div>
+        <div class="lb-bar-value">${val ? minutesToHM(val) : "—"}</div>
+      `;
+      barChart.appendChild(row);
+    });
+
+    const history = document.getElementById("history");
+    history.innerHTML = "";
+    if (entries.length === 0) {
+      history.innerHTML = `<div class="lb-empty">Nenhum lançamento ainda. Comece registrando acima.</div>`;
+      return;
+    }
+    const groups = {};
+    entries.forEach(en => { (groups[en.date] = groups[en.date] || []).push(en); });
+    const sortedDates = Object.keys(groups).sort((a,b) => a < b ? 1 : -1);
+
+    sortedDates.forEach(d => {
+      const list = groups[d];
+      const dayTotal = list.reduce((s,en)=>s+en.minutes,0);
+      const groupDiv = document.createElement("div");
+      groupDiv.className = "lb-day-group";
+      groupDiv.innerHTML = `<div class="lb-day-header"><span>${d === today ? "Hoje" : formatDatePt(d)}</span><span>${minutesToHM(dayTotal)}</span></div>`;
+      list.forEach(en => {
+        const a = ACTIVITIES.find(x => x.id === en.activity) || { label: en.activity, color: "#999" };
+        const entryDiv = document.createElement("div");
+        entryDiv.className = "lb-entry";
+        const noteHtml = en.note ? `<span class="lb-entry-note">— ${escapeHtml(en.note)}</span>` : "";
+        entryDiv.innerHTML = `
+          <div class="lb-entry-left">
+            <span class="lb-activity-dot" style="background:${a.color}"></span>
+            <span>${a.label}</span>
+            ${noteHtml}
+          </div>
+          <div class="lb-entry-right">
+            <span class="lb-entry-mins">${minutesToHM(en.minutes)}</span>
+            <span class="lb-del-area" data-id="${en.id}"></span>
+          </div>
+        `;
+        const delArea = entryDiv.querySelector(".lb-del-area");
+        if (confirmDeleteId === en.id) {
+          delArea.innerHTML = `<span class="lb-confirm"><button class="confirm-yes">apagar</button><button class="cancel">cancelar</button></span>`;
+          delArea.querySelector(".confirm-yes").onclick = () => {
+            const next = loadEntries().filter(x => x.id !== en.id);
+            saveEntries(next);
+            confirmDeleteId = null;
+            render();
+          };
+          delArea.querySelector(".cancel").onclick = () => { confirmDeleteId = null; render(); };
+        } else {
+          delArea.innerHTML = `<button class="lb-del-btn">apagar</button>`;
+          delArea.querySelector("button").onclick = () => { confirmDeleteId = en.id; render(); };
+        }
+        groupDiv.appendChild(entryDiv);
+      });
+      history.appendChild(groupDiv);
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById("dateInput").value = todayISO();
+  document.getElementById("dateInput").max = todayISO();
+  renderActivityGrid();
+  render();
+
+  document.getElementById("entryForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const minutes = parseInt(document.getElementById("minutesInput").value, 10);
+    if (!minutes || minutes <= 0) return;
+    const date = document.getElementById("dateInput").value || todayISO();
+    const note = document.getElementById("noteInput").value.trim();
+    const entry = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2,7),
+      date, activity: selectedActivity, minutes, note, createdAt: Date.now()
+    };
+    const entries = loadEntries();
+    entries.unshift(entry);
+    saveEntries(entries);
+
+    document.getElementById("minutesInput").value = "";
+    document.getElementById("noteInput").value = "";
+
+    const stamp = document.getElementById("stamp");
+    stamp.classList.add("show");
+    setTimeout(() => stamp.classList.remove("show"), 950);
+
+    render();
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
